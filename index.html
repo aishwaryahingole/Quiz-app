@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./asset/css/bootstrap-5.3.8-dist/css/bootstrap.min.css">
+  <style>
+     body{
+      background-color: navy;
+     }
+
+    .container{
+      margin-top: 150px;
+     
+    }
+   
+    .header h5{
+      text-align: center;
+    }
+ .header,.footer{
+      text-align: center;
+    }
+   
+.option-btn {
+  background-color: white;  
+  border: 2px solid black;  
+  border-radius: 5px;
+  color: black;
+  font-weight: 500;
+  margin: 5px;
+}
+
+.option-btn.active {
+  background-color:  gold !important; 
+  border: 2px solid black !important;  
+  font-weight: bold;
+}
+
+
+         .result-card {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    .trophy {
+      font-size: 60px;
+      color: gold;
+    }
+  </style>
+ 
+</head>
+<body>
+  <div class="container">
+    <div class="card" style="width: 28rem; margin: 20px auto;">
+      <!-- header -->
+      <header>
+        <div class="header">
+          <h5>🏆<strong>QuizGame</strong>🏆</h5>
+
+        </div><hr>
+      </header>
+      <!-- body -->
+      <div class="main">
+        <p id="questionList" class="fw-bold"></p>
+        <ol id="answerList" class="list-group list-group-numbered"></ol>
+      </div>
+      <!-- footer -->
+      <footer>
+        <div class="footer">
+          <button id="prevBtn" class="btn btn-primary">Previous</button>
+          <button id="nextBtn" class="btn btn-success">Next</button>
+          <button id="submitBtn" class="btn btn-danger">Submit</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+   <!-- Result Card -->
+    <div id="resultCard" class="card result-card" style="width: 28rem; margin: 20px auto;">
+      <div class="card-body">
+        <div class="trophy">🏆</div>
+        <h3>Congratulations!</h3>
+        <p id="finalScore"></p>
+        <button id="restartBtn" class="btn btn-warning mt-3">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer>
+    const questions = [
+    {
+      text: "Which language runs in a web browser?",
+      choices: ["Java", "C", "Python", "JavaScript"],
+      answer: "JavaScript"
+    },
+    {
+      text: "What does CSS stand for?",
+      choices: ["Central Style Sheets", "Cascading Style Sheets", "Cascading Simple Sheets", "Cars SUVs Sailboats"],
+      answer: "Cascading Style Sheets"
+    },
+    {
+      text: "What year was JavaScript launched?",
+      choices: ["1996", "1995", "1994", "None of the above"],
+      answer: "1995"
+    },
+    {
+    text: "What does HTML stand for?",
+    choices: [
+      "Hyper Trainer Marking Language",
+      "Hyper Text Markup Language",
+      "Hyper Text Marketing Language",
+      "High Text Markup Language"
+    ],
+    answer: "Hyper Text Markup Language"
+  },
+   {
+    text: "Which of the following is not a programming language?",
+    choices: ["Python", "HTML", "Java", "C++"],
+    answer: "HTML"
+  },
+   {
+    text: "Which HTML attribute is used to provide a unique name to an element?",
+    choices: ["class", "id", "style", "name"],
+    answer: "id"
+  },
+    {
+    text: "Which of the following is a JavaScript framework?",
+    choices: ["React", "Laravel", "Django", "Flask"],
+    answer: "React"
+  },
+  {
+    text: "Which of the following is not a programming language?",
+    choices: ["Python", "HTML", "Java", "C++"],
+    answer: "HTML"
+  },
+  {
+    text: "Which company developed Java?",
+    choices: ["Microsoft", "Sun Microsystems", "Google", "IBM"],
+    answer: "Sun Microsystems"
+  },
+    {
+    text: "Which language runs in a web browser?",
+    choices: ["Java", "C", "Python", "JavaScript"],
+    answer: "JavaScript"
+  },
+
+  ];
+
+  const question= document.getElementById("questionList");
+  const answer=document.getElementById("answerList");
+  const prevButton = document.getElementById("prevBtn");
+  const nextButton=document.getElementById("nextBtn");
+  const submitButton = document.getElementById("submitBtn");
+  const quizCard = document.querySelector(".card");  // quiz card मिळवण्यासाठी
+const resultCard = document.getElementById("resultCard");
+const finalScore = document.getElementById("finalScore");
+const restartBtn = document.getElementById("restartBtn");
+
+  let currentQuestionIndex=0;
+  let score=0;
+  let selectedAnswers = {};
+ 
+
+  function startQuiz(){
+      quizCard.style.display = "block";
+  resultCard.style.display = "none";
+   showQuestion();
+  }
+
+   function showQuestion() {
+    let currentQuestion = questions[currentQuestionIndex];
+    let questionNo = currentQuestionIndex + 1;
+
+    question.textContent = questionNo + ". " + currentQuestion.text;
+    answer.innerHTML = "";
+
+    currentQuestion.choices.forEach(choice => {
+      const button = document.createElement("button");
+      button.innerHTML = choice;
+      button.classList.add("btn", "option-btn");
+    
+
+  if(selectedAnswers[currentQuestionIndex] === choice){
+          button.classList.add("active");
+        }
+
+        button.addEventListener("click", () => {
+          selectedAnswers[currentQuestionIndex] = choice;
+
+          
+          Array.from(answer.children).forEach(btn => btn.classList.remove("active"));
+          button.classList.add("active");
+        });
+
+        answer.appendChild(button);
+      });
+    }
+
+      nextButton.addEventListener("click", () => {
+      if(currentQuestionIndex < questions.length - 1){
+        currentQuestionIndex++;
+        showQuestion();
+      }
+    });
+
+    prevButton.addEventListener("click", () => {
+      if(currentQuestionIndex > 0){
+        currentQuestionIndex--;
+        showQuestion();
+      }
+    });
+
+    submitButton.addEventListener("click", () => {
+      score = 0;
+      questions.forEach((q, index) => {
+        if(selectedAnswers[index] === q.answer){
+          score++;
+        }
+      });
+    
+  //  alert("Quiz Submitted! ✅ Your Score is: " + score + "/" + questions.length);
+  //   });
+
+  
+      quizCard.style.display = "none";   // Hide quiz card
+      resultCard.style.display = "block"; // Show result card
+      finalScore.textContent = `Your Score is: ${score} / ${questions.length}`;
+    });
+
+    restartBtn.addEventListener("click", startQuiz);
+
+ 
+  startQuiz();
+
+ 
+
+  
+
+  
+
+
+  
+
+
+
+
+
+  </script>
+
+
+  
+</body>
+</html>
